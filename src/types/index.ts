@@ -200,3 +200,59 @@ export interface Cart {
   tax: number;
   total: number;
 }
+
+export interface InventoryItem {
+  id: string;
+  name: string;
+  category: string;
+  unit: string;
+  currentStock: number;
+  reorderLevel: number;
+  unitCost: number;
+  supplier?: string;
+  lastRestocked?: string;
+  restaurantId: string;
+}
+
+export interface SalesReport {
+  totalRevenue: number;
+  totalOrders: number;
+  averageOrderValue: number;
+  revenueByDay: Array<{
+    date: string;
+    revenue: number;
+    orders: number;
+  }>;
+  revenueByPaymentMethod: Array<{
+    method: string;
+    revenue: number;
+    count: number;
+  }>;
+}
+
+export interface PopularItemReport {
+  itemId: string;
+  itemName: string;
+  orderCount: number;
+  revenue: number;
+}
+
+export interface InventoryReportItem {
+  itemId: string;
+  itemName: string;
+  currentStock: number;
+  usedQuantity: number;
+  wastedQuantity: number;
+  reorderLevel: number;
+  needsReorder: boolean;
+}
+
+export interface KitchenOrder extends Order {
+  estimatedTime?: number;
+  priority?: 'low' | 'normal' | 'high';
+}
+
+export interface StaffAssignment {
+  tables: Table[];
+  orders: Order[];
+}

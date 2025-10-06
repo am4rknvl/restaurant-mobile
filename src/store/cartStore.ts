@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CartItem, MenuItem, Addon, Variant } from '../types';
 
 interface CartState {
@@ -6,20 +8,29 @@ interface CartState {
   subtotal: number;
   tax: number;
   total: number;
+  sessionId?: string;
+  tableId?: string;
   addItem: (item: MenuItem, quantity: number, variant?: Variant, addons?: Addon[], specialInstructions?: string) => void;
   removeItem: (tempId: string) => void;
   updateQuantity: (tempId: string, quantity: number) => void;
   clearCart: () => void;
   calculateTotals: () => void;
+  setSession: (sessionId: string, tableId: string) => void;
+  clearSession: () => void;
+  hydrate: () => void;
 }
 
 const TAX_RATE = 0.15; // 15% tax
 
-export const useCartStore = create<CartState>((set, get) => ({
-  items: [],
-  subtotal: 0,
-  tax: 0,
-  total: 0,
+export const useCartStore = create<CartState>()(
+  persist(
+    (set, get) => ({
+      items: [],
+      subtotal: 0,
+      tax: 0,
+      total: 0,
+      sessionId: undefined,
+      tableId: undefined,
 
   addItem: (item, quantity, variant, addons, specialInstructions) => {
     const tempId = `${item.id}-${Date.now()}-${Math.random()}`;
@@ -87,4 +98,25 @@ export const useCartStore = create<CartState>((set, get) => ({
 
     set({ subtotal, tax, total });
   },
-}));
+
+  setSession: (sessionId, tableId) => {
+    set({ sessionId, tableId });
+  },
+
+  clearSession: () => {
+    set({ sessionId: undefined, tableId: undefined });
+  },
+
+  hydrate: () => {
+    get().calculateTotals();
+  },
+    }),
+    {
+      name: 'cart-storage',
+      storage: createJSONStorage(() => AsyncStorage),
+      onRehydrateStorage: () => (state) => {
+        state?.hydrate();
+      },
+    }
+  )
+);
